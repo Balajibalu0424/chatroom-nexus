@@ -26,12 +26,16 @@ function normalizeMeshCentralKey(keyHex: string): Buffer {
   return Buffer.from(normalized, 'hex')
 }
 
-function normalizeMeshCentralBaseUrl(baseUrl: string): URL {
+export function normalizeMeshCentralBaseUrl(baseUrl: string): URL {
   const url = new URL(baseUrl)
-  if (!['http:', 'https:'].includes(url.protocol)) {
-    throw new Error('MESHCENTRAL_URL must be an http or https URL')
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+  if (url.protocol !== 'https:' && !(local && url.protocol === 'http:' && process.env.NODE_ENV !== 'production')) {
+    throw new Error('MESHCENTRAL_URL must use HTTPS (HTTP is allowed only for local development)')
   }
-
+  if (url.username || url.password || url.search || url.hash) {
+    throw new Error('MESHCENTRAL_URL must not contain credentials, a query, or a fragment')
+  }
+  if (!url.pathname.endsWith('/')) url.pathname += '/'
   return url
 }
 
@@ -42,7 +46,7 @@ function assertMeshCentralUserId(userId: string) {
   }
 }
 
-function encodeMeshCookie(payload: MeshCentralLoginPayload, keyHex: string): string {
+function encodeMeshCookie(payload: object, keyHex: string): string {
   const key = normalizeMeshCentralKey(keyHex)
   const iv = randomBytes(12)
   const cipher = createCipheriv('aes-256-gcm', key.subarray(0, 32), iv)
@@ -70,6 +74,9 @@ export function createMeshCentralLoginToken(
   expireMinutes = 5
 ): string {
   assertMeshCentralUserId(userId)
+  if (!Number.isFinite(expireMinutes) || expireMinutes <= 0 || expireMinutes > 5) {
+    throw new Error('MeshCentral launch tokens must expire within five minutes')
+  }
 
   const payload: MeshCentralLoginPayload = {
     u: userId,
@@ -82,6 +89,20 @@ export function createMeshCentralLoginToken(
   }
 
   return encodeMeshCookie(payload, keyHex)
+}
+
+// MeshCtrl uses a different cookie payload from browser login tokens.
+export function buildMeshCentralControlUrl(baseUrl: string, userId: string, keyHex: string): string {
+  assertMeshCentralUserId(userId)
+  const url = new URL('control.ashx', normalizeMeshCentralBaseUrl(baseUrl))
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
+  url.searchParams.set('auth', encodeMeshCookie({
+    userid: userId,
+    domainid: userId.split('/')[1],
+    time: Math.floor(Date.now() / 1000),
+    expire: 1,
+  }, keyHex))
+  return url.toString()
 }
 
 export function buildMeshCentralSessionUrl(input: {

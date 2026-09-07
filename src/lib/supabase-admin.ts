@@ -17,6 +17,10 @@ export function getSupabaseAdminClient(): SupabaseClient {
       getRequiredEnv('NEXT_PUBLIC_SUPABASE_URL'),
       getRequiredEnv('SUPABASE_SERVICE_ROLE_KEY'),
       {
+        global: {
+          // Private device, room and audit reads must never use Next's shared fetch cache.
+          fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+        },
         auth: {
           autoRefreshToken: false,
           persistSession: false,

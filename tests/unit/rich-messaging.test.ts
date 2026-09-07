@@ -62,6 +62,7 @@ test('push payload never includes full private message content', () => {
     settings: baseSettings,
   })
 
+  assert.ok(payload)
   assert.equal(payload.title, 'New message in Ops Room')
   assert.equal(payload.body, 'Balaji sent a message')
   assert.equal(JSON.stringify(payload).includes(baseMessage.content), false)

@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { safeAdminReturnPath } from '@/lib/admin-remote'
 
 export function AdminLoginForm() {
   const router = useRouter()
@@ -16,7 +17,7 @@ export function AdminLoginForm() {
   const [password, setPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const nextPath = searchParams.get('next') || '/admin'
+  const nextPath = safeAdminReturnPath(searchParams.get('next'))
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()

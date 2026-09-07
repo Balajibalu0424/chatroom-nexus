@@ -15,9 +15,10 @@ test.describe('Admin Console', () => {
     await page.getByLabel('Password').fill(process.env.PLAYWRIGHT_ADMIN_PASSWORD!)
     await page.getByRole('button', { name: /enter admin console/i }).click()
 
-    await expect(page.getByRole('heading', { name: /admin device dashboard/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /your devices/i })).toBeVisible()
 
     await page.getByRole('link', { name: /desktop/i }).first().click()
+    await page.getByRole('button', { name: 'Start session', exact: true }).click()
     await expect(page.locator('iframe')).toBeVisible()
   })
 })

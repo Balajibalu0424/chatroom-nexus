@@ -10,6 +10,8 @@ export interface AdminLaunchDescriptor {
   device: AdminDevice
   mode: AdminLaunchMode
   url: string
+  tokenExpiresAt: string
+  auditRecorded: boolean
 }
 
 const VALID_PLATFORMS = new Set<AdminDevice['platform']>(['windows', 'macos', 'linux', 'other'])
@@ -163,7 +165,7 @@ export async function getAdminDeviceById(id: string): Promise<AdminDevice | null
 
 export async function recordAdminAuditLog(entry: AdminAuditLogInsert): Promise<void> {
   const supabase = getSupabaseAdminClient()
-  const { error } = await supabase.from('admin_audit_logs').insert(entry)
+  const { error } = await supabase.from('admin_audit_logs').insert(entry).abortSignal(AbortSignal.timeout(5000))
 
   if (error) {
     throw new Error(error.message)
@@ -183,18 +185,20 @@ export async function buildAdminLaunchDescriptor(input: {
     throw new Error(`MeshCentral node ID for ${input.device.label} is still a placeholder`)
   }
 
+  const now = input.now ?? Date.now()
+
   const url = buildMeshCentralSessionUrl({
     baseUrl: getRequiredEnv('MESHCENTRAL_URL'),
     userId: getRequiredEnv('MESHCENTRAL_USERID'),
     keyHex: getRequiredEnv('MESHCENTRAL_LOGIN_TOKEN_KEY'),
     nodeId: input.device.mesh_node_id,
     mode: input.mode as MeshCentralMode,
-    now: input.now,
+    now,
   })
 
   const auditEntry = {
     action: `launch_${input.mode}`,
-    device_id: input.device.id,
+    device_id: getEnvDeviceCatalogValue() ? null : input.device.id,
     admin_username: input.adminUsername,
     ip_address: input.ipAddress,
     user_agent: input.userAgent,
@@ -202,12 +206,16 @@ export async function buildAdminLaunchDescriptor(input: {
       mode: input.mode,
       mesh_node_id: input.device.mesh_node_id,
       platform: input.device.platform,
+      catalog_device_id: input.device.id,
+      device_label: input.device.label,
     },
   }
 
+  let auditRecorded = true
   try {
     await (input.logAudit ?? recordAdminAuditLog)(auditEntry)
   } catch (error) {
+    auditRecorded = false
     if (!getEnvDeviceCatalogValue() || input.logAudit) {
       throw error
     }
@@ -215,7 +223,6 @@ export async function buildAdminLaunchDescriptor(input: {
     console.error('Admin audit log fallback:', {
       action: auditEntry.action,
       device_id: auditEntry.device_id,
-      error,
     })
   }
 
@@ -223,6 +230,8 @@ export async function buildAdminLaunchDescriptor(input: {
     device: input.device,
     mode: input.mode,
     url,
+    tokenExpiresAt: new Date(now + 5 * 60_000).toISOString(),
+    auditRecorded,
   }
 }
 
