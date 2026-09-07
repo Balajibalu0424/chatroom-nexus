@@ -27,6 +27,7 @@ yarn-error.log*
 
 # Local development
 .vercel
+.claude/worktrees/
 
 # TypeScript
 *.tsbuildinfo

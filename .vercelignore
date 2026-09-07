@@ -1,0 +1,6 @@
+.env*
+.claude/
+.netlify/
+test-results/
+playwright-report/
+*.tsbuildinfo
