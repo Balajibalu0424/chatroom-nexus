@@ -114,6 +114,16 @@
     position: relative;
     transform-style: preserve-3d;
     animation: scene-float 8s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+
+  .ambient-stage[data-animate="true"] .scene-3d { animation-play-state: running; }
+
+  [data-effects3d="false"] .premium-chat-shell .glass-panel,
+  [data-reduced-motion="true"] .premium-chat-shell .glass-panel {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: hsl(var(--card) / 0.95);
   }
 
   .scene-card {

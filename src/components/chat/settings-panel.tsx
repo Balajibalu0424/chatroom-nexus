@@ -30,6 +30,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
   const [pushSupported, setPushSupported] = useState(false)
   const [pushEnabled, setPushEnabled] = useState(false)
   const [loadingPush, setLoadingPush] = useState(false)
+  const [section, setSection] = useState('appearance')
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -177,7 +178,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="flex max-h-[90dvh] flex-col overflow-hidden sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Settings className="h-5 w-5" />
@@ -188,9 +189,13 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
+        <nav aria-label="Settings sections" className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4">
+          {[['appearance', 'Appearance'], ['notifications', 'Notifications'], ['privacy', 'Privacy'], ['account', 'Account']].map(([id, label]) =>
+            <Button key={id} size="sm" variant={section === id ? 'default' : 'outline'} aria-pressed={section === id} aria-controls="settings-content" onClick={() => setSection(id)}>{label}</Button>)}
+        </nav>
+        <div id="settings-content" role="region" aria-label={`${section} settings`} className="min-h-0 space-y-6 overflow-y-auto py-2 pr-1">
           {/* Profile Section */}
-          <div className="space-y-4">
+          <div hidden={section !== 'account'} className="space-y-4">
             <h3 className="text-sm font-medium flex items-center gap-2">
               <User className="h-4 w-4" />
               Profile
@@ -235,7 +240,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
           </div>
 
           {/* Security Section */}
-          <div className="space-y-4">
+          <div hidden={section !== 'account'} className="space-y-4">
             <h3 className="text-sm font-medium flex items-center gap-2">
               <Lock className="h-4 w-4" />
               Security
@@ -270,7 +275,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
           </div>
 
           {/* Appearance Section */}
-          <div className="space-y-4">
+          <div hidden={section !== 'appearance'} className="space-y-4">
             <h3 className="text-sm font-medium flex items-center gap-2">
               <Moon className="h-4 w-4" />
               Appearance
@@ -307,7 +312,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
           </div>
 
           {/* Privacy Section */}
-          <div className="space-y-4">
+          <div hidden={section !== 'privacy'} className="space-y-4">
             <h3 className="flex items-center gap-2 text-sm font-medium">
               {settings.privacy_mode === 'private' ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               Privacy
@@ -334,7 +339,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
           </div>
 
           {/* Media and Motion Section */}
-          <div className="space-y-4">
+          <div hidden={section !== 'appearance'} className="space-y-4">
             <h3 className="flex items-center gap-2 text-sm font-medium">
               <Sparkles className="h-4 w-4" />
               Media and Motion
@@ -349,7 +354,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
                     <p className="text-xs text-muted-foreground">Automatically animate GIFs when possible</p>
                   </div>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => updateSettings({ media_autoplay: !settings.media_autoplay })}>
+                <Button variant="outline" size="sm" aria-label="Media autoplay" aria-pressed={settings.media_autoplay} onClick={() => updateSettings({ media_autoplay: !settings.media_autoplay })}>
                   {settings.media_autoplay ? 'On' : 'Off'}
                 </Button>
               </div>
@@ -359,7 +364,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
                   <p className="font-medium">Reduced Motion</p>
                   <p className="text-xs text-muted-foreground">Pause non-essential animations</p>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => updateSettings({ reduced_motion: !settings.reduced_motion })}>
+                <Button variant="outline" size="sm" aria-label="Reduced motion" aria-pressed={settings.reduced_motion} onClick={() => updateSettings({ reduced_motion: !settings.reduced_motion })}>
                   {settings.reduced_motion ? 'On' : 'Off'}
                 </Button>
               </div>
@@ -369,7 +374,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
                   <p className="font-medium">3D Glass Effects</p>
                   <p className="text-xs text-muted-foreground">Use depth, blur, and ambient 3D panels</p>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => updateSettings({ effects_3d: !settings.effects_3d })}>
+                <Button variant="outline" size="sm" aria-label="3D glass effects" aria-pressed={settings.effects_3d} onClick={() => updateSettings({ effects_3d: !settings.effects_3d })}>
                   {settings.effects_3d ? 'On' : 'Off'}
                 </Button>
               </div>
@@ -391,7 +396,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
           </div>
 
           {/* Notifications Section */}
-          <div className="space-y-4">
+          <div hidden={section !== 'notifications'} className="space-y-4">
             <h3 className="text-sm font-medium flex items-center gap-2">
               <Bell className="h-4 w-4" />
               Notifications
@@ -445,6 +450,8 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
               <Button 
                 variant="outline" 
                 size="sm"
+                aria-label="In-app notifications"
+                aria-pressed={settings.notifications}
                 onClick={() => updateSettings({ notifications: !settings.notifications })}
               >
                 {settings.notifications ? 'On' : 'Off'}
@@ -459,6 +466,8 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
               <Button 
                 variant="outline" 
                 size="sm"
+                aria-label="Notification sound"
+                aria-pressed={settings.sound_enabled}
                 onClick={() => updateSettings({ sound_enabled: !settings.sound_enabled })}
               >
                 {settings.sound_enabled ? 'On' : 'Off'}
@@ -490,6 +499,8 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
               <Button 
                 variant="outline" 
                 size="sm"
+                aria-label="Message preview"
+                aria-pressed={settings.message_preview}
                 onClick={() => updateSettings({ message_preview: !settings.message_preview })}
               >
                 {settings.message_preview ? 'On' : 'Off'}
@@ -498,7 +509,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
           </div>
 
           {/* Danger Zone */}
-          <div className="space-y-4 pt-4 border-t">
+          <div hidden={section !== 'account'} className="space-y-4 pt-4 border-t">
             <h3 className="text-sm font-medium flex items-center gap-2 text-destructive">
               <AlertTriangle className="h-4 w-4" />
               Danger Zone
@@ -512,6 +523,7 @@ export function SettingsPanel({ open, onOpenChange, onLogout }: SettingsPanelPro
               <Button 
                 variant="destructive" 
                 size="sm"
+                aria-label="Delete account"
                 onClick={() => setShowDeleteConfirm(true)}
               >
                 <Trash2 className="h-4 w-4" />

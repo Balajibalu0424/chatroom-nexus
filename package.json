@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "next lint",
     "test": "playwright test",
+    "test:chat": "playwright test -c playwright.chat.config.ts",
     "test:integration": "node --import tsx --test tests/integration/**/*.test.ts",
     "test:unit": "node --import tsx --test tests/unit/**/*.test.ts",
     "test:ui": "playwright test --ui"

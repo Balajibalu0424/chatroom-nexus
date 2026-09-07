@@ -313,7 +313,7 @@ export function MessageBubble({
 
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onReply}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onReply} aria-label="Reply to message">
                       <Reply className="h-4 w-4" />
                     </Button>
                   </TooltipTrigger>
