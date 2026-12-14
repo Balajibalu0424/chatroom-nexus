@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "admin:hash-password": "node scripts/hash-admin-password.mjs",
     "push:vapid": "node scripts/generate-vapid-keys.js",
     "dev": "next dev",
     "build": "next build",
@@ -29,8 +28,6 @@
     "@radix-ui/react-tooltip": "^1.1.6",
     "@sentry/nextjs": "^10.47.0",
     "@supabase/supabase-js": "^2.47.10",
-    "@upstash/ratelimit": "^2.0.5",
-    "@upstash/redis": "^1.34.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
@@ -43,7 +40,6 @@
     "sonner": "^1.7.1",
     "tailwind-merge": "^2.6.0",
     "web-push": "^3.6.7",
-    "ws": "^8.21.3",
     "zustand": "^5.0.2"
   },
   "devDependencies": {
@@ -52,7 +48,6 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/web-push": "^3.6.4",
-    "@types/ws": "^8.18.1",
     "autoprefixer": "^10.4.27",
     "eslint": "^8.57.1",
     "eslint-config-next": "14.2.35",

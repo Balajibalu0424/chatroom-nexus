@@ -12,8 +12,8 @@ test('server database reads explicitly bypass the shared Next fetch cache', asyn
     return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } })
   }
   try {
-    await getSupabaseAdminClient().from('admin_audit_logs').select('id')
-    await getSupabaseAdminClient().from('admin_devices').select('id')
+    await getSupabaseAdminClient().from('rooms').select('id')
+    await getSupabaseAdminClient().from('messages').select('id')
     assert.deepEqual(cacheModes, ['no-store', 'no-store'])
   } finally { globalThis.fetch = originalFetch }
 })

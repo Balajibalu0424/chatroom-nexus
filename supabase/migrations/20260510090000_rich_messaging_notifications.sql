@@ -57,8 +57,7 @@ CREATE TRIGGER update_push_subscriptions_updated_at
   EXECUTE FUNCTION update_updated_at_column();
 
 -- The public chat app uses custom PIN auth rather than Supabase Auth JWTs.
--- Keep the admin remote-access tables protected by their own RLS setup, but
--- remove recursive client policies from the chat tables so room listing and
+-- Remove recursive client policies from the chat tables so room listing and
 -- messaging continue to work through the existing app-level authorization.
 ALTER TABLE IF EXISTS public.users DISABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.rooms DISABLE ROW LEVEL SECURITY;

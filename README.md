@@ -130,48 +130,19 @@ These tradeoffs are by design for the anonymous, frictionless experience.
 
 Never expose the `service_role` key to the browser.
 
-### Admin Remote Access
+### Chat services
 
-The repo now includes a separate `/admin` control plane that launches your own devices through MeshCentral instead of reusing the chatroom PIN flow.
-
-Required server-only variables:
-
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `ADMIN_USERNAME`
-- `ADMIN_PASSWORD_SCRYPT`
-- `ADMIN_PASSWORD_SCRYPT_BASE64` (optional base64 version of `ADMIN_PASSWORD_SCRYPT` for hosts that mishandle `$`)
-- `ADMIN_SESSION_SECRET`
-- `UPSTASH_REDIS_REST_URL`
-- `UPSTASH_REDIS_REST_TOKEN`
-- `MESHCENTRAL_URL`
-- `MESHCENTRAL_USERID`
-- `MESHCENTRAL_LOGIN_TOKEN_KEY`
-- `ADMIN_DEVICES_JSON` (optional fallback catalog when you do not want to read devices from Supabase)
+- `SUPABASE_SERVICE_ROLE_KEY` (server only, for room membership and push notifications)
 - `NEXT_PUBLIC_GIPHY_API_KEY` (optional; enables live GIF search, otherwise safe fallback GIF art is shown)
 - `NEXT_PUBLIC_VAPID_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (browser push notifications)
 
 Helpful setup commands:
 
 ```bash
-npm run admin:hash-password -- "replace-with-strong-password"
 npm run push:vapid
 ```
 
-Apply the Supabase migrations for `admin_devices`, `admin_audit_logs`, rich notification settings, room mute state, and push subscription storage, then replace the seeded placeholder MeshCentral node IDs for `Desktop` and `Laptop`.
-
-If the Supabase project is not available yet, configure devices directly from env:
-
-```env
-ADMIN_DEVICES_JSON=[{"id":"desktop","label":"Desktop","mesh_node_id":"node//desktop-id-from-meshcentral","platform":"windows","sort_order":1},{"id":"laptop","label":"Laptop","mesh_node_id":"node//laptop-id-from-meshcentral","platform":"windows","sort_order":2}]
-```
-
-For Vercel or Netlify CLI setup, prefer `ADMIN_DEVICES_JSON_BASE64` with the same JSON encoded as base64 to avoid shell quoting issues.
-
-MeshCentral must still be running on a public HTTPS URL with `allowLoginToken` and `allowFraming` enabled. Generate the login-token key on the MeshCentral server with:
-
-```bash
-node node_modules/meshcentral --logintokenkey
-```
+Apply the Supabase migrations for rich notification settings, room mute state, and push subscription storage.
 
 ---
 
